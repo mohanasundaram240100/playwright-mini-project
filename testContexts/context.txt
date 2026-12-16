@@ -1,0 +1,16 @@
+<Rules>
+1. Reuse EXISTING page methods wherever possible. Do NOT create duplicate methods unless absolutely necessary.
+2. Follow clean automation standards (readable, reusable, maintainable code).
+3. Implement explicit waits instead of hard waits.
+4. Follow Page Object Model (POM) structure.
+5. Strictly follow the provided test steps.
+6. Spec files having "patterns" it should be called from error monitor config file.
+7. All page class objects must be referenced from the fixture class.
+8. Do not change any existing code and create new locators only if existing locators are not suitable.
+9. Place all the new locators declaration in the beginning of page class.
+10. Whichever comments you add in other files other than spec file, make the comments short and maximum upto 2 lines comments.
+11. Execution mode must be set to parallel.
+12. Each element must follow a fallback strategy with a minimum of 3 locators.
+13. Functions must be reusable and not test-case specific.
+14. No try catch and if else in spec file. If try catch in pom file there should anything in catch block also.
+</Rules>
