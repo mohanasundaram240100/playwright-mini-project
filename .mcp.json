@@ -1,9 +1,11 @@
 {
   "mcpServers": {
-    "playwright": {
-      "type": "local",
+    "playwright-test": {
       "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+      "args": [
+        "playwright",
+        "run-test-mcp-server"
+      ]
     }
   }
 }
