@@ -24,6 +24,37 @@ type AdditionalSection = {
   fields: Array<{ name: string; value: string }>;
 };
 
+type ConfiguredField = { name: string; type: 'textbox'; value: string };
+
+function fieldTarget(snapshot: string, name: string): string | undefined {
+  const lines = snapshot.split(/\r?\n/).filter(line => /\b(textbox|combobox|textarea)\b/i.test(line));
+  const normalized = name.trim().toLowerCase();
+  const line = lines.find(candidate => candidate.toLowerCase().includes(`\"${normalized}\"`))
+    ?? lines.find(candidate => candidate.toLowerCase().includes(normalized));
+  return line?.match(/\[ref=([^\]]+)\]/)?.[1];
+}
+
+function fieldsPayload(tool: { name: string; inputSchema?: Record<string, unknown> }, snapshot: string, fields: ConfiguredField[]) {
+  const schema = tool.inputSchema as {
+    properties?: { fields?: { items?: { properties?: Record<string, unknown>; required?: string[] } } };
+  } | undefined;
+  if (!schema?.properties?.fields?.items) {
+    throw new Error(`The installed browser_fill_form schema has changed. Inspect tool ${tool.name} before continuing. No fields were changed.`);
+  }
+
+  const item = schema.properties.fields.items;
+  const needsTarget = Boolean(item.properties?.target) || item.required?.includes('target') === true;
+  if (!needsTarget) return fields;
+
+  return fields.map(field => {
+    const target = fieldTarget(snapshot, field.name);
+    if (!target) {
+      throw new Error(`Could not find an editable field named \"${field.name}\" in the current page snapshot. Open the matching Naukri editor and try again. No fields were changed.`);
+    }
+    return { ...field, target };
+  });
+}
+
 async function readUpdateConfig(): Promise<UpdateConfig> {
   const file = path.resolve('data/profile-updates.json');
   try {
@@ -54,7 +85,8 @@ export async function updateProfile(mcp: PlaywrightMcp): Promise<void> {
   console.log('\nOnly use facts and skills that accurately describe your work. The field labels must match the visible form labels on Naukri.');
   console.log('Applying the configured values to the matching fields now.');
 
-  const fields = [
+  const snapshot = await mcp.snapshot();
+  const fields: ConfiguredField[] = [
     { name: updates.formLabels.headline, type: 'textbox', value: updates.headline },
     { name: updates.formLabels.keySkills, type: 'textbox', value: updates.keySkills.join(', ') },
   ];
@@ -62,11 +94,8 @@ export async function updateProfile(mcp: PlaywrightMcp): Promise<void> {
     fields.push({ name: updates.formLabels.professionalSummary, type: 'textbox', value: updates.professionalSummary });
   }
   const tool = mcp.findTool(/^browser_fill_form$/);
-  const schema = tool.inputSchema as { properties?: Record<string, unknown> } | undefined;
-  if (!schema?.properties?.fields) {
-    throw new Error(`The installed browser_fill_form schema has changed. Inspect tool ${tool.name} and adapt the fields payload. No changes were made.`);
-  }
-  const response = await mcp.call(/^browser_fill_form$/, { fields });
+  const payload = fieldsPayload(tool, snapshot, fields);
+  const response = await mcp.call(/^browser_fill_form$/, { fields: payload });
   console.log(response);
   console.log('\nFields were filled. Inspect the values and click Save/Update on Naukri yourself; this starter deliberately does not guess a changing site-specific save control.');
 }
@@ -96,12 +125,9 @@ export async function updateAdditionalProfileSection(
 
   console.log(`\nFilling configured text fields for ${section.label}:`);
   for (const field of section.fields) console.log(`${field.name}: ${field.value}`);
-  const fields = section.fields.map(field => ({ name: field.name, type: 'textbox', value: field.value }));
+  const fields: ConfiguredField[] = section.fields.map(field => ({ name: field.name, type: 'textbox', value: field.value }));
   const tool = mcp.findTool(/^browser_fill_form$/);
-  const schema = tool.inputSchema as { properties?: Record<string, unknown> } | undefined;
-  if (!schema?.properties?.fields) {
-    throw new Error(`The installed browser_fill_form schema has changed. Inspect tool ${tool.name} and adapt the fields payload. No changes were made.`);
-  }
-  console.log(await mcp.call(/^browser_fill_form$/, { fields }));
+  const payload = fieldsPayload(tool, snapshot, fields);
+  console.log(await mcp.call(/^browser_fill_form$/, { fields: payload }));
   console.log('\nFields were filled. Review them and save manually on Naukri. Dropdowns and other non-text controls are not automated.');
 }
