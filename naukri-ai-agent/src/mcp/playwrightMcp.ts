@@ -11,9 +11,12 @@ export class PlaywrightMcp {
   private tools: McpTool[] = [];
 
   async connect(): Promise<void> {
+    const args = ['-y', '@playwright/mcp@latest'];
+    if (config.cdpEndpoint) args.push(`--cdp-endpoint=${config.cdpEndpoint}`);
+    else args.push(`--user-data-dir=${config.userDataDir}`);
     this.transport = new StdioClientTransport({
       command: process.platform === 'win32' ? 'npx.cmd' : 'npx',
-      args: ['-y', '@playwright/mcp@latest', `--user-data-dir=${config.userDataDir}`],
+      args,
       cwd: process.cwd(),
       stderr: 'inherit',
     });

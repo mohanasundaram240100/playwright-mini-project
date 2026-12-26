@@ -3,7 +3,11 @@ import path from 'node:path';
 import { config } from './config.js';
 import { PlaywrightMcp } from './mcp/playwrightMcp.js';
 import { analyzeProfile, renderReport } from './profile/analyzer.js';
-import { updateProfile } from './profile/updater.js';
+import {
+  listAdditionalProfileSections,
+  updateAdditionalProfileSection,
+  updateProfile,
+} from './profile/updater.js';
 import { scoreJobListing } from './jobs/matcher.js';
 import { ask, confirm, closeCli } from './utils/cli.js';
 
@@ -27,10 +31,11 @@ async function main(): Promise<void> {
       console.log('\n=== Naukri AI Agent ===');
       console.log('1. Open Naukri home');
       console.log('2. Capture current page and analyze profile');
-      console.log('3. Fill approved profile headline and skills');
+      console.log('3. Fill configured headline, key skills and profile summary');
       console.log('4. Score a job listing (paste title and description)');
       console.log('5. Prepare an application (approval required; no auto-submit)');
       console.log('6. Show available browser tools');
+      console.log('7. Fill configured fields in another profile section');
       console.log('0. Exit');
       const choice = await ask('Choose: ');
 
@@ -66,6 +71,20 @@ async function main(): Promise<void> {
         }
       } else if (choice === '6') {
         console.log(mcp.listTools().map(t => `${t.name}: ${t.description ?? ''}`).join('\n'));
+      } else if (choice === '7') {
+        const sections = await listAdditionalProfileSections();
+        if (!sections.length) {
+          console.log('No additional sections have configured fields. Add section field names and truthful values to data/profile-updates.json first.');
+          continue;
+        }
+        console.log('\nOpen the matching Naukri section editor in the browser before continuing.');
+        sections.forEach((section, index) => console.log(`${index + 1}. ${section.label}`));
+        const selected = Number(await ask('Section number: '));
+        if (!Number.isInteger(selected) || selected < 1 || selected > sections.length) {
+          console.log('Invalid section number.');
+          continue;
+        }
+        await updateAdditionalProfileSection(mcp, sections[selected - 1].id);
       } else {
         console.log('Unknown option.');
       }

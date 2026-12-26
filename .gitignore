@@ -6,6 +6,13 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/naukri-ai-agent/.naukri-browser-profile*/
+/.playwright-mcp/
+/key-skills-edit-match.yml
+/naukri-home.snapshot.yml
+/naukri-key-skills-*.yml
+/naukri-profile*.yml
+/naukri-resume-review.yml
 # macOS metadata files
 .DS_Store
 ._*

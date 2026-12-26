@@ -28,7 +28,20 @@ cp .env.example .env
 cp data/profile-updates.example.json data/profile-updates.json
 ```
 
-Edit `data/profile-updates.json` before running. Verify the headline and skills are truthful. `formLabels` must match the labels visible on the current Naukri profile edit form. Do not add skills you cannot substantiate.
+Edit `data/profile-updates.json` before running. Verify the headline, skills and summary are truthful. `formLabels` must match the labels visible on the current Naukri profile edit form. Do not add skills you cannot substantiate.
+
+To fill other profile sections, add each field under the matching `additionalSections` entry in `data/profile-updates.json`, using the exact accessible field label and a verified value, for example:
+
+```json
+"careerProfile": {
+  "label": "Career profile",
+  "fields": [
+    { "name": "Desired job title", "value": "Automation Test Engineer" }
+  ]
+}
+```
+
+In the agent menu, choose **7**, select a configured section, and open that section's edit form in Naukri first. The agent checks that configured labels are visible before filling text fields. Review all values and save manually. Dropdowns and other non-text controls must be updated manually.
 
 Optional: create `resume.txt` containing the text of your resume. Do not place passwords, OTPs, government IDs or other secrets in this file.
 
@@ -39,6 +52,8 @@ npm run dev
 ```
 
 The first run launches a visible browser and starts the Playwright MCP server. Log in manually. The MCP browser profile is stored under `.naukri-browser-profile` by default, so the login session can persist locally. Keep this directory private; it contains session data. Do not commit it or share it. One MCP browser process should use a given profile directory at a time.
+
+To attach to an already running Chrome instance, set `PLAYWRIGHT_MCP_CDP_ENDPOINT` to its loopback DevTools URL, such as `http://127.0.0.1:9223`. The agent connects to that browser instead of starting another one.
 
 Menu:
 
