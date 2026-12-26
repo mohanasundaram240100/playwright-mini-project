@@ -5,7 +5,8 @@ import type { PlaywrightMcp } from '../mcp/playwrightMcp.js';
 type UpdateConfig = {
   headline: string;
   keySkills: string[];
-  formLabels: { headline: string; keySkills: string };
+  professionalSummary?: string;
+  formLabels: { headline: string; keySkills: string; professionalSummary?: string };
   notes?: string;
 };
 
@@ -18,13 +19,19 @@ export async function updateProfile(mcp: PlaywrightMcp): Promise<void> {
   console.log('\nProposed profile edits:');
   console.log(`Headline field (${updates.formLabels.headline}): ${updates.headline}`);
   console.log(`Key skills field (${updates.formLabels.keySkills}): ${updates.keySkills.join(', ')}`);
+  if (updates.professionalSummary?.trim() && updates.formLabels.professionalSummary?.trim()) {
+    console.log(`Profile summary field (${updates.formLabels.professionalSummary}): ${updates.professionalSummary}`);
+  }
   console.log('\nOnly use facts and skills that accurately describe your work. The field labels must match the visible form labels on Naukri.');
-  console.log('Applying the configured headline and skills to the matching fields now.');
+  console.log('Applying the configured values to the matching fields now.');
 
   const fields = [
     { name: updates.formLabels.headline, type: 'textbox', value: updates.headline },
     { name: updates.formLabels.keySkills, type: 'textbox', value: updates.keySkills.join(', ') },
   ];
+  if (updates.professionalSummary?.trim() && updates.formLabels.professionalSummary?.trim()) {
+    fields.push({ name: updates.formLabels.professionalSummary, type: 'textbox', value: updates.professionalSummary });
+  }
   const tool = mcp.findTool(/^browser_fill_form$/);
   const schema = tool.inputSchema as { properties?: Record<string, unknown> } | undefined;
   if (!schema?.properties?.fields) {

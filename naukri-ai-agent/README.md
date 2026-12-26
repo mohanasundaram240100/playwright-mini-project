@@ -7,7 +7,7 @@ A local starter project for profile analysis, resume/profile keyword comparison,
 - This project uses Microsoft's Playwright MCP server through the official MCP TypeScript client.
 - It does **not** log in using stored passwords. Log in yourself in the visible browser; OTP/CAPTCHA must be completed manually.
 - The profile analyzer is a transparent keyword-based baseline, not an LLM recruiter score. It does not invent employment history, salary, notice period, project achievements or skills.
-- Configured headline and key-skills fields are filled automatically. You must inspect the filled values and click Save/Update on Naukri yourself; the starter does not guess a site-specific save control. Accessible field labels can change; configure them in `data/profile-updates.json`.
+- Configured headline and key-skills fields, plus the profile summary when configured, are filled automatically. You must inspect the filled values and click Save/Update on Naukri yourself; the starter does not guess a site-specific save control. Accessible field labels can change; configure them in `data/profile-updates.json`.
 - Job matching scores the job text you paste. This starter does not crawl/search Naukri or bypass bot controls.
 - Applications are **not submitted automatically**. The application step is deliberately a review checkpoint; inspect each listing and all application answers and submit manually. This meets the approval-before-application requirement conservatively.
 - Use the service in line with Naukri's terms and applicable policies. Do not evade CAPTCHA, rate limits, access controls or anti-bot protections.
@@ -44,7 +44,7 @@ Menu:
 
 1. Open Naukri home.
 2. Navigate to your profile manually, capture the current page snapshot, and run the keyword analysis. Reports are written to `reports/`.
-3. Fill the configured headline and key-skills fields automatically. The form is not saved automatically; inspect and save manually.
+3. Fill the configured headline, key-skills and summary fields. The form is not saved automatically; inspect and save manually.
 4. Paste a job title and description to calculate a transparent skill-match score.
 5. Review a potential application. No application is submitted by this starter.
 6. List MCP browser tools available in the installed server version.
