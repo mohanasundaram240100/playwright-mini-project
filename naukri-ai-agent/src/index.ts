@@ -7,8 +7,11 @@ import {
   listAdditionalProfileSections,
   updateAdditionalProfileSection,
   updateProfile,
+  fillConfiguredApplicationFields,
 } from './profile/updater.js';
 import { scoreJobListing } from './jobs/matcher.js';
+import { searchNaukriJobs } from './jobs/search.js';
+import { validateNaukriJobUrl } from './jobs/application.js';
 import { ask, confirm, closeCli } from './utils/cli.js';
 
 async function saveReport(text: string, name: string): Promise<void> {
@@ -33,9 +36,10 @@ async function main(): Promise<void> {
       console.log('2. Capture current page and analyze profile');
       console.log('3. Fill configured headline, key skills and profile summary');
       console.log('4. Score a job listing (paste title and description)');
-      console.log('5. Prepare an application (approval required; no auto-submit)');
+      console.log('5. Assist with an application (you click Apply and Submit)');
       console.log('6. Show available browser tools');
       console.log('7. Fill configured fields in another profile section');
+      console.log('8. Search Naukri jobs by role and location');
       console.log('0. Exit');
       const choice = await ask('Choose: ');
 
@@ -63,12 +67,14 @@ async function main(): Promise<void> {
         console.log(JSON.stringify(result, null, 2));
       } else if (choice === '5') {
         const title = await ask('Job title and company: ');
-        const url = await ask('Job URL (optional): ');
-        console.log(`\nApplication review\nRole: ${title}\nURL: ${url || 'not supplied'}\nTarget: ${config.targetRole} (${config.experience})`);
-        console.log('This starter does not click Apply or submit forms automatically.');
-        if (await confirm('Have you reviewed the listing and want to proceed manually in the browser?')) {
-          console.log('Navigate to the listing in the browser, inspect the application questions, and submit only after checking every answer.');
-        }
+        const url = validateNaukriJobUrl(await ask('Naukri job listing URL: '));
+        console.log(`\nApplication assistance\nRole: ${title || 'Not specified'}\nURL: ${url}\nTarget: ${config.targetRole} (${config.experience})`);
+        console.log('\nOpen this URL in the visible browser, verify the listing, then click Apply yourself. Complete OTP/CAPTCHA manually if requested.');
+        if (!await confirm('Is the correct application form now open?')) continue;
+        const filledFields = await fillConfiguredApplicationFields(mcp);
+        if (filledFields.length) console.log(`Filled configured fields: ${filledFields.join(', ')}`);
+        console.log('\nReview every answer and any required declarations. The agent will not click Submit.');
+        await ask('Press Enter after your review; submit manually on Naukri when ready: ');
       } else if (choice === '6') {
         console.log(mcp.listTools().map(t => `${t.name}: ${t.description ?? ''}`).join('\n'));
       } else if (choice === '7') {
@@ -85,6 +91,29 @@ async function main(): Promise<void> {
           continue;
         }
         await updateAdditionalProfileSection(mcp, sections[selected - 1].id);
+      } else if (choice === '8') {
+        const roleInput = await ask(`Job role [${config.targetRole}]: `);
+        const role = roleInput || config.targetRole;
+        const location = await ask('Location/city: ');
+        if (!location) {
+          console.log('A location is required to search.');
+          continue;
+        }
+
+        const { url, results } = await searchNaukriJobs(mcp, role, location);
+        console.log(`\nSearch: ${url}`);
+        if (!results.length) {
+          console.log('No listings were found on the first results page.');
+          continue;
+        }
+        console.log(`Showing up to 10 of ${results.length} first-page results, ranked by the configured skill-match heuristic.`);
+        results.slice(0, 10).forEach((job, index) => {
+          console.log(`\n${index + 1}. ${job.title} — ${job.company} (${job.match.score}% match)`);
+          console.log(`   Experience: ${job.experience} | Location: ${job.location} | Salary: ${job.salary} | Posted: ${job.posted}`);
+          console.log(`   Matching configured skills: ${job.match.matchedSkills.join(', ') || 'None found in listing text'}`);
+          console.log(`   ${job.url}`);
+        });
+        console.log('\nReview each job description and requirements yourself. This search does not apply or submit anything.');
       } else {
         console.log('Unknown option.');
       }

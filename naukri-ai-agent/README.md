@@ -8,8 +8,8 @@ A local starter project for profile analysis, resume/profile keyword comparison,
 - It does **not** log in using stored passwords. Log in yourself in the visible browser; OTP/CAPTCHA must be completed manually.
 - The profile analyzer is a transparent keyword-based baseline, not an LLM recruiter score. It does not invent employment history, salary, notice period, project achievements or skills.
 - Configured headline and key-skills fields, plus the profile summary when configured, are filled automatically. You must inspect the filled values and click Save/Update on Naukri yourself; the starter does not guess a site-specific save control. Accessible field labels can change; configure them in `data/profile-updates.json`.
-- Job matching scores the job text you paste. This starter does not crawl/search Naukri or bypass bot controls.
-- Applications are **not submitted automatically**. The application step is deliberately a review checkpoint; inspect each listing and all application answers and submit manually. This meets the approval-before-application requirement conservatively.
+- Job search opens a visible Naukri results page for a role and city, parses only the first page of visible listings, and ranks them using the configured skill-match heuristic. It does not crawl further pages or bypass bot controls.
+- Application assistance is one job at a time: you open the listing, click Apply, and handle OTP/CAPTCHA yourself. The agent can fill only exact-labeled text fields that you configure with verified values in `data/profile-updates.json`; review all answers and submit manually. It does not answer unknown questions, click Apply, or click Submit.
 - Use the service in line with Naukri's terms and applicable policies. Do not evade CAPTCHA, rate limits, access controls or anti-bot protections.
 
 ## Requirements
@@ -61,12 +61,25 @@ Menu:
 2. Navigate to your profile manually, capture the current page snapshot, and run the keyword analysis. Reports are written to `reports/`.
 3. Fill the configured headline, key-skills and summary fields. The form is not saved automatically; inspect and save manually.
 4. Paste a job title and description to calculate a transparent skill-match score.
-5. Review a potential application. No application is submitted by this starter.
+5. Assist with one application. Enter a Naukri job URL, open the form yourself, and let the agent fill only explicitly configured text fields. Review and submit manually.
 6. List MCP browser tools available in the installed server version.
+7. Fill configured text fields in another profile section.
+8. Search Naukri jobs by role and location. Review listings manually; no application is submitted.
+
+To configure application fields, add an `applicationFields` array to `data/profile-updates.json`. Each entry must use the exact accessible field label shown in the open application form and a value you have verified, for example:
+
+```json
+"applicationFields": [
+  { "name": "Notice period", "value": "30 days" }
+]
+```
+
+Only textbox and textarea fields are eligible. Missing or duplicate labels stop filling before any values are entered. Leave fields unconfigured if you prefer to answer them manually.
 
 ## Build
 
 ```bash
+npm test
 npm run check
 npm run build
 npm start

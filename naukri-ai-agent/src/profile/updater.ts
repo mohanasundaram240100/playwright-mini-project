@@ -1,11 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { PlaywrightMcp } from '../mcp/playwrightMcp.js';
+import { applicationFieldLabels, applicationFieldPayload, type ApplicationField } from '../jobs/application.js';
 
 type UpdateConfig = {
   headline: string;
   keySkills: string[];
   professionalSummary?: string;
+  applicationFields?: ApplicationField[];
   formLabels: { headline: string; keySkills: string; professionalSummary?: string };
   additionalSections?: Partial<Record<AdditionalSectionId, AdditionalSection>>;
   notes?: string;
@@ -130,4 +132,29 @@ export async function updateAdditionalProfileSection(
   const payload = fieldsPayload(tool, snapshot, fields);
   console.log(await mcp.call(/^browser_fill_form$/, { fields: payload }));
   console.log('\nFields were filled. Review them and save manually on Naukri. Dropdowns and other non-text controls are not automated.');
+}
+
+export async function fillConfiguredApplicationFields(mcp: PlaywrightMcp): Promise<string[]> {
+  const updates = await readUpdateConfig();
+  const fields = updates.applicationFields ?? [];
+  if (!Array.isArray(fields) || fields.some(field =>
+    !field || typeof field.name !== 'string' || !field.name.trim()
+    || typeof field.value !== 'string' || !field.value.trim(),
+  )) {
+    throw new Error('Every application field in data/profile-updates.json must have a non-empty exact label and verified value.');
+  }
+
+  const snapshot = await mcp.snapshot();
+  if (!fields.length) {
+    const labels = applicationFieldLabels(snapshot);
+    console.log('\nNo application fields are configured. Fill the form manually.');
+    if (labels.length) console.log(`Visible text fields: ${[...new Set(labels)].join(', ')}`);
+    console.log('To enable assisted text filling, add verified applicationFields to data/profile-updates.json.');
+    return [];
+  }
+
+  const tool = mcp.findTool(/^browser_fill_form$/);
+  const payload = applicationFieldPayload(snapshot, tool, fields);
+  await mcp.call(/^browser_fill_form$/, { fields: payload });
+  return fields.map(field => field.name);
 }
