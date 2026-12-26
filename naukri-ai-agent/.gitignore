@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+.naukri-browser-profile/
+reports/*.json
+reports/*.md
+resume.txt

@@ -1,0 +1,39 @@
+{
+  "headline": "Automation Test Engineer | 4.9 Years | TypeScript | Playwright | Java | Selenium | API Testing | Postman",
+
+  "keySkills": [
+    "Automation Testing",
+    "Playwright",
+    "Playwright Test",
+    "TypeScript",
+    "Java",
+    "Selenium WebDriver",
+    "API Testing",
+    "API Automation",
+    "Postman",
+    "REST API",
+    "Page Object Model",
+    "Test Automation Framework",
+    "End-to-End Testing",
+    "Cross-Browser Testing",
+    "Regression Testing",
+    "Functional Testing",
+    "Smoke Testing",
+    "JSON",
+    "Git",
+    "Jenkins",
+    "CI/CD",
+    "Maven",
+    "TestNG",
+    "Agile Methodologies",
+    "Jira"
+  ],
+  "notes": "Edit formLabels to match the accessible labels shown in the Naukri page snapshot. Only include skills and experience that accurately reflect your work.",
+
+  "professionalSummary": "Automation Test Engineer with 4.9 years of experience in software testing, specializing in test automation using Playwright with TypeScript and Selenium WebDriver with Java. Experienced in developing and maintaining automation frameworks, implementing Page Object Model (POM), performing end-to-end testing, regression testing, functional testing, and API testing using Postman. Strong understanding of REST APIs, test execution, test case design, defect tracking, Git, Jenkins, and CI/CD integration. Familiar with Agile methodologies and collaborative software development practices. Passionate about improving test automation efficiency, enhancing application quality, reducing manual testing efforts, and delivering reliable software through effective automation strategies.",
+  "formLabels": {
+    "headline": "Profile Headline",
+    "keySkills": "Key Skills",
+    "professionalSummary": "Profile Summary"
+  }
+}
