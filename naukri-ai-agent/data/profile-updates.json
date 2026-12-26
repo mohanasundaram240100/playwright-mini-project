@@ -35,5 +35,31 @@
     "headline": "Profile Headline",
     "keySkills": "Key Skills",
     "professionalSummary": "Profile Summary"
+  },
+  "additionalSections": {
+    "careerProfile": {
+      "label": "Career profile",
+      "fields": []
+    },
+    "itSkills": {
+      "label": "IT skills",
+      "fields": []
+    },
+    "employment": {
+      "label": "Employment",
+      "fields": []
+    },
+    "projects": {
+      "label": "Projects",
+      "fields": []
+    },
+    "personalDetails": {
+      "label": "Personal details",
+      "fields": []
+    },
+    "education": {
+      "label": "Education",
+      "fields": []
+    }
   }
 }
